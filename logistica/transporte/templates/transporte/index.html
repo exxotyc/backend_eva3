@@ -1,0 +1,41 @@
+{% extends "transporte/base.html" %}
+{% block title %}Dashboard · Logística{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 24px;">Panel principal</h2>
+
+<div class="grid grid-3">
+  <a href="/vehiculos/" class="card">
+    <h3>🚚 Vehículos</h3>
+    <p class="muted">Gestión de flota terrestre</p>
+  </a>
+  <a href="/aeronaves/" class="card">
+    <h3>✈️ Aeronaves</h3>
+    <p class="muted">Gestión de transporte aéreo</p>
+  </a>
+  <a href="/clientes/" class="card">
+    <h3>👤 Clientes</h3>
+    <p class="muted">Registro y seguimiento de clientes</p>
+  </a>
+  <a href="/cargas/" class="card">
+    <h3>📦 Cargas</h3>
+    <p class="muted">Control de mercancías</p>
+  </a>
+  <a href="/rutas/" class="card">
+    <h3>📍 Rutas</h3>
+    <p class="muted">Planificación de trayectos</p>
+  </a>
+  <a href="/conductores/" class="card">
+    <h3>👨‍✈️ Conductores</h3>
+    <p class="muted">Gestión de choferes</p>
+  </a>
+  <a href="/pilotos/" class="card">
+    <h3>👩‍✈️ Pilotos</h3>
+    <p class="muted">Gestión de tripulación aérea</p>
+  </a>
+  <a href="/despachos/" class="card">
+    <h3>🧾 Despachos</h3>
+    <p class="muted">Registro de entregas y estado</p>
+  </a>
+</div>
+{% endblock %}

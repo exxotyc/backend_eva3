@@ -1,0 +1,132 @@
+{% extends "transporte/base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<style>
+  .login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 20px;
+  }
+
+  .login-card {
+    width: 420px;
+    padding: 40px 36px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .login-card h2 {
+    margin-bottom: 30px;
+    font-size: 30px;
+    color: var(--text);
+  }
+
+  .login-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    text-align: left;
+  }
+
+  .login-card label {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .login-card input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text);
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .login-card input:focus {
+    border-color: var(--pri);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .login-card button {
+    font-size: 17px;
+    padding: 12px;
+    margin-top: 10px;
+    width: 100%;
+    background: linear-gradient(135deg, var(--pri), var(--pri-2));
+    color: #001014;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .login-card button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div class="login-wrapper">
+  <div class="login-card">
+    <h2>Iniciar sesión</h2>
+    <form id="loginForm">
+      <div>
+        <label>Usuario:</label>
+        <input id="username" type="text" placeholder="Ingresa tu usuario" required>
+      </div>
+      <div>
+        <label>Contraseña:</label>
+        <input id="password" type="password" placeholder="Ingresa tu contraseña" required>
+      </div>
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("loginForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    try {
+      const res = await fetch("/api/token/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ username, password })
+      });
+
+      if (!res.ok) throw new Error("Credenciales inválidas");
+      const data = await res.json();
+
+      // Guardar los tokens
+      localStorage.setItem("access", data.access);
+      localStorage.setItem("refresh", data.refresh);
+
+      toast("Sesión iniciada correctamente", "ok");
+      setTimeout(() => window.location.href = "/", 1000);
+    } catch (err) {
+      toast(err.message, "err");
+    }
+  });
+</script>
+{% endblock %}

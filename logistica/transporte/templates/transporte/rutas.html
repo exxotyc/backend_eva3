@@ -1,0 +1,52 @@
+{% extends "transporte/base.html" %}
+{% block title %}Rutas · Logística{% endblock %}
+{% block content %}
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <div><h2 style="margin:0">Rutas</h2><p class="muted" style="margin:6px 0 0">Origen · Destino · Distancia</p></div>
+    <div class="row"><input class="input" placeholder="Buscar origen/destino..." id="q"/><button class="btn" id="btn-new">+ Nueva</button></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+const endpoint='/api/rutas/';
+const columns=[
+  {key:'origen',label:'Origen'},
+  {key:'destino',label:'Destino'},
+  {key:'distancia_km',label:'Distancia (km)'},
+  {key:'_actions',label:'Acciones'}
+];
+const formHTML=`
+<form id="f">
+  <div class="grid-form">
+    <div><label>Origen</label><input class="input" name="origen" required></div>
+    <div><label>Destino</label><input class="input" name="destino" required></div>
+    <div><label>Distancia (km)</label><input class="input" type="number" step="0.01" name="distancia_km" required></div>
+    <div style="grid-column:1/-1"><label>Notas</label><input class="input" name="notas"></div>
+  </div>
+</form>`;
+function toPayload(f){return Object.fromEntries(new FormData(f).entries());}
+function fillForm(f,r){f.origen.value=r.origen;f.destino.value=r.destino;f.distancia_km.value=r.distancia_km;f.notas.value=r.notas||'';}
+let rows=[];function render(){
+  const q=$('#q').value.toLowerCase();
+  const filtered=rows.filter(r=>(r.origen||'').toLowerCase().includes(q)||(r.destino||'').toLowerCase().includes(q));
+  $('#thead').innerHTML=`<tr>${columns.map(c=>`<th>${c.label}</th>`).join('')}</tr>`;
+  $('#tbody').innerHTML=filtered.map(r=>`
+    <tr>
+      <td>${r.origen}</td><td>${r.destino}</td><td>${r.distancia_km}</td>
+      <td><button class="btn btn-ghost" onclick="editRow(${r.id})">Editar</button>
+          <button class="btn btn-danger" onclick="delRow(${r.id})">Eliminar</button></td>
+    </tr>`).join('')||`<tr><td colspan="${columns.length}" class="muted">Sin resultados</td></tr>`;
+}
+async function load(){rows=await apiGet(endpoint);render();}
+$('#q').addEventListener('input',render);
+$('#btn-new').onclick=()=>Modal.show('Nueva Ruta',formHTML,async()=>{try{await apiPost(endpoint,toPayload($('#f')));toast('Creada','ok');Modal.hide();load();}catch(e){toast('Error','err');}});
+window.editRow=(id)=>{const r=rows.find(x=>x.id===id);Modal.show('Editar Ruta',formHTML,async()=>{try{await apiPut(endpoint+id+'/',toPayload($('#f')));toast('Actualizada','ok');Modal.hide();load();}catch(e){toast('Error','err');}});fillForm($('#f'),r);}
+window.delRow=async(id)=>{if(!confirm('¿Eliminar ruta?'))return;try{await apiDel(endpoint+id+'/');toast('Eliminada','ok');load();}catch(e){toast('Error','err');}}
+load();
+</script>
+{% endblock %}

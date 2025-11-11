@@ -1,0 +1,185 @@
+[
+  {
+    "model": "transporte.vehiculo",
+    "pk": 1,
+    "fields": {
+      "patente": "JKTR-22",
+      "marca": "Mercedes-Benz",
+      "modelo": "Actros 2645",
+      "anio": 2021,
+      "capacidad_kg": "18000.00"
+    }
+  },
+  {
+    "model": "transporte.vehiculo",
+    "pk": 2,
+    "fields": {
+      "patente": "BRFG-91",
+      "marca": "Volvo",
+      "modelo": "FH 460",
+      "anio": 2020,
+      "capacidad_kg": "20000.00"
+    }
+  },
+  {
+    "model": "transporte.vehiculo",
+    "pk": 3,
+    "fields": {
+      "patente": "RTLP-10",
+      "marca": "Scania",
+      "modelo": "G410",
+      "anio": 2022,
+      "capacidad_kg": "19000.00"
+    }
+  },
+  {
+    "model": "transporte.aeronave",
+    "pk": 1,
+    "fields": {
+      "matricula": "CC-AER101",
+      "tipo": "Cessna C208 Caravan",
+      "capacidad_kg": "1500.00"
+    }
+  },
+  {
+    "model": "transporte.aeronave",
+    "pk": 2,
+    "fields": {
+      "matricula": "CC-AER205",
+      "tipo": "Beechcraft King Air 350",
+      "capacidad_kg": "2000.00"
+    }
+  },
+  {
+    "model": "transporte.cliente",
+    "pk": 1,
+    "fields": {
+      "nombre": "Frutas del Sur Ltda.",
+      "rut": "76.123.450-9",
+      "direccion": "Camino a Pitrufquén 345, Temuco",
+      "telefono": "+56 9 9876 1122",
+      "email": "contacto@frutassur.cl"
+    }
+  },
+  {
+    "model": "transporte.cliente",
+    "pk": 2,
+    "fields": {
+      "nombre": "Transportes Coyahue",
+      "rut": "77.654.321-1",
+      "direccion": "Ruta 5 Sur Km 702, Los Ángeles",
+      "telefono": "+56 9 8765 3344",
+      "email": "info@coyahue.cl"
+    }
+  },
+  {
+    "model": "transporte.carga",
+    "pk": 1,
+    "fields": {
+      "descripcion": "Palets de manzanas Fuji",
+      "peso_kg": "12000.00",
+      "fragil": false,
+      "cliente": 1
+    }
+  },
+  {
+    "model": "transporte.carga",
+    "pk": 2,
+    "fields": {
+      "descripcion": "Bidones de aceite vegetal",
+      "peso_kg": "8000.00",
+      "fragil": false,
+      "cliente": 2
+    }
+  },
+  {
+    "model": "transporte.ruta",
+    "pk": 1,
+    "fields": {
+      "origen": "Temuco",
+      "destino": "Valdivia",
+      "distancia_km": "150.00",
+      "notas": "Ruta por carretera 5 Sur"
+    }
+  },
+  {
+    "model": "transporte.ruta",
+    "pk": 2,
+    "fields": {
+      "origen": "Concepción",
+      "destino": "Puerto Montt",
+      "distancia_km": "540.00",
+      "notas": "Ruta de largo recorrido con peajes"
+    }
+  },
+  {
+    "model": "transporte.conductor",
+    "pk": 1,
+    "fields": {
+      "nombre": "Carlos Mella",
+      "licencia": "A3-5478912",
+      "telefono": "+56 9 9988 4411",
+      "vehiculo": 1
+    }
+  },
+  {
+    "model": "transporte.conductor",
+    "pk": 2,
+    "fields": {
+      "nombre": "Jorge Ramos",
+      "licencia": "A5-3267810",
+      "telefono": "+56 9 7765 2200",
+      "vehiculo": 2
+    }
+  },
+  {
+    "model": "transporte.piloto",
+    "pk": 1,
+    "fields": {
+      "nombre": "Rodrigo Fuentes",
+      "licencia_vuelo": "VL-CH-2258",
+      "telefono": "+56 9 7788 9944",
+      "aeronave": 1
+    }
+  },
+  {
+    "model": "transporte.piloto",
+    "pk": 2,
+    "fields": {
+      "nombre": "Ignacio Herrera",
+      "licencia_vuelo": "VL-CH-3341",
+      "telefono": "+56 9 6655 7788",
+      "aeronave": 2
+    }
+  },
+  {
+    "model": "transporte.despacho",
+    "pk": 1,
+    "fields": {
+      "fecha_creacion": "2025-11-10T14:00:00Z",
+      "estado": "PENDIENTE",
+      "ruta": 1,
+      "carga": 1,
+      "vehiculo": 1,
+      "aeronave": null,
+      "conductor": 1,
+      "piloto": null,
+      "observaciones": "Carga lista para despacho terrestre."
+    }
+  },
+  {
+    "model": "transporte.despacho",
+    "pk": 2,
+    "fields": {
+      "fecha_creacion": "2025-11-09T10:00:00Z",
+      "estado": "EN_RUTA",
+      "ruta": 2,
+      "carga": 2,
+      "vehiculo": null,
+      "aeronave": 1,
+      "conductor": null,
+      "piloto": 1,
+      "observaciones": "En vuelo hacia Puerto Montt."
+    }
+  }
+]

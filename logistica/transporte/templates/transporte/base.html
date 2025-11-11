@@ -1,0 +1,304 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>{% block title %}Logística{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Minimal, clean, con animaciones suaves -->
+  <style>
+    :root{
+      --bg:#0b0f13; --card:#12171d; --muted:#8aa0b2; --text:#eaf2f7; --pri:#4cc9f0; --pri-2:#4895ef; --acc:#00f5d4; --ok:#2bd576; --warn:#ffbe0b; --err:#ff006e;
+      --r:16px; --shadow:0 8px 32px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(120deg,#0b0f13,#0b0f13 40%,#09131a);color:var(--text)}
+    a{color:var(--pri);text-decoration:none}
+    a:hover{color:var(--acc)}
+
+    /* Layout */
+    header{
+      position:sticky;top:0;z-index:40;
+      backdrop-filter: blur(12px); background:rgba(11,15,19,.65);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{
+      max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+    .brand .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--acc));box-shadow:0 0 0 2px rgba(255,255,255,.06) inset}
+    .menu{display:flex;gap:14px;flex-wrap:wrap}
+    .menu a{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);transition:.2s}
+    .menu a:hover{transform:translateY(-2px);background:rgba(255,255,255,.07)}
+    .container{max-width:1200px;margin:28px auto;padding:0 18px}
+    .grid{display:grid;gap:18px}
+    .grid-3{grid-template-columns:repeat(3,1fr)} .grid-2{grid-template-columns:repeat(2,1fr)}
+    @media (max-width:1024px){.grid-3{grid-template-columns:1fr 1fr}}
+    @media (max-width:720px){.grid-3,.grid-2{grid-template-columns:1fr}}
+
+    /* Cards */
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--r); box-shadow:var(--shadow);
+      padding:18px; animation:card-in .35s ease both;
+    }
+    @keyframes card-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .card h3{margin:0 0 8px;font-size:18px}
+    .muted{color:var(--muted);font-size:14px}
+
+    /* Buttons & Inputs */
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{background:linear-gradient(135deg,var(--pri),var(--pri-2));border:none;color:#001014;padding:10px 14px;border-radius:12px;font-weight:600;cursor:pointer;transition:.2s}
+    .btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+    .btn-ghost{background:rgba(255,255,255,.06);color:var(--text)}
+    .btn-danger{background:linear-gradient(135deg,#ff4d6d,var(--err));color:white}
+    .btn-ok{background:linear-gradient(135deg,#34e89e,var(--ok));color:#001714}
+    .input, select{
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+      border-radius:10px;color:var(--text);padding:10px 12px;outline:none;min-width:140px
+    }
+    .input:focus{border-color:var(--pri)}
+
+    /* Table */
+    .table-wrap{overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+    th{background:rgba(255,255,255,.04);text-align:left}
+    tr:hover td{background:rgba(255,255,255,.03)}
+    .pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px}
+    .pill.ok{background:rgba(43,213,118,.15);color:var(--ok)}
+    .pill.warn{background:rgba(255,190,11,.15);color:var(--warn)}
+    .pill.err{background:rgba(255,0,110,.15);color:var(--err)}
+    .pill.info{background:rgba(72,149,239,.15);color:var(--pri-2)}
+
+    /* Toast */
+    .toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:60}
+    .toast .t{
+      background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.08);color:#fff;padding:10px 12px;border-radius:12px;animation:fade-in .2s ease both
+    }
+    @keyframes fade-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5);z-index:50}
+    .modal.show{display:grid}
+    .modal .dialog{width:min(720px,92vw);background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:var(--shadow);animation:pop .2s ease}
+    @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .dialog header, .dialog footer{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .dialog header{display:flex;justify-content:space-between;align-items:center}
+    .dialog main{padding:16px}
+    .close{cursor:pointer;font-size:20px;opacity:.8}
+    .close:hover{opacity:1}
+    .grid-form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media (max-width:720px){.grid-form{grid-template-columns:1fr}}
+    label{font-size:13px;color:var(--muted)}
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>Logística · EVA3</div>
+      </div>
+      <!-- Menú dinámico -->
+      <div class="menu" id="nav-menu"></div>
+    </nav>
+  </header>
+
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Modal genérico -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <header>
+        <strong id="modal-title">Formulario</strong>
+        <span class="close" onclick="Modal.hide()">✕</span>
+      </header>
+      <main id="modal-body"></main>
+      <footer class="row" style="justify-content:flex-end;border-top:1px solid rgba(255,255,255,.06)">
+        <button class="btn btn-ghost" onclick="Modal.hide()">Cancelar</button>
+        <button class="btn btn-ok" id="modal-submit">Guardar</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // CSRF helper
+    function getCookie(name){
+      const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+      return v ? v.pop() : '';
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Toasts
+    const toastBox = document.getElementById('toast');
+    function toast(msg, type='info'){
+      const t = document.createElement('div');
+      t.className = 't';
+      t.textContent = msg;
+      if(type==='ok') t.style.borderColor='rgba(43,213,118,.35)';
+      if(type==='err') t.style.borderColor='rgba(255,0,110,.35)';
+      if(type==='warn') t.style.borderColor='rgba(255,190,11,.35)';
+      toastBox.appendChild(t);
+      setTimeout(()=>t.remove(), 3000);
+    }
+
+    // Modal
+    const Modal = {
+      el: document.getElementById('modal'),
+      body: document.getElementById('modal-body'),
+      btn: document.getElementById('modal-submit'),
+      show(title, bodyHTML, onSubmit){
+        document.getElementById('modal-title').textContent = title || 'Formulario';
+        this.body.innerHTML = bodyHTML || '';
+        this.btn.onclick = onSubmit || null;
+        this.el.classList.add('show');
+      },
+      hide(){ this.el.classList.remove('show'); }
+    };
+
+    // --- Helpers JWT (dinámico en cada request) ---
+    function getAccessToken(){ return localStorage.getItem('access') || ''; }
+
+    // Fetch helpers (GET, POST, PUT, DELETE) con JWT dinámico
+    async function apiGet(url){
+      const res = await fetch(url, {
+        headers: {
+          'Authorization': getAccessToken() ? `Bearer ${getAccessToken()}` : '',
+          'Content-Type': 'application/json',
+        },
+      });
+      if(res.status === 401 || res.status === 403){
+        toast('Sesión expirada o no autorizada', 'warn');
+        localStorage.removeItem('access'); localStorage.removeItem('refresh');
+        setTimeout(()=> window.location.href='/login/', 800);
+        throw new Error('Unauthorized');
+      }
+      if(!res.ok) throw new Error('Error ' + res.status);
+      return await res.json();
+    }
+
+    async function apiSend(url, method, data){
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrftoken,
+          'Authorization': getAccessToken() ? `Bearer ${getAccessToken()}` : '',
+        },
+        body: JSON.stringify(data || {})
+      });
+      if(res.status === 401 || res.status === 403){
+        toast('Sesión expirada o no autorizada', 'warn');
+        localStorage.removeItem('access'); localStorage.removeItem('refresh');
+        setTimeout(()=> window.location.href='/login/', 800);
+        throw new Error('Unauthorized');
+      }
+      if(!res.ok){
+        const txt = await res.text();
+        throw new Error(txt || ('Error ' + res.status));
+      }
+      return await res.json().catch(()=> ({}));
+    }
+    const apiPost = (u,d)=>apiSend(u,'POST',d);
+    const apiPut  = (u,d)=>apiSend(u,'PUT',d);
+    const apiDel  = async (u)=>{
+      const res = await fetch(u,{
+        method:'DELETE',
+        headers:{
+          'X-CSRFToken': csrftoken,
+          'Authorization': getAccessToken() ? `Bearer ${getAccessToken()}` : '',
+        }
+      });
+      if(res.status === 401 || res.status === 403){
+        toast('Sesión expirada o no autorizada', 'warn');
+        localStorage.removeItem('access'); localStorage.removeItem('refresh');
+        setTimeout(()=> window.location.href='/login/', 800);
+        throw new Error('Unauthorized');
+      }
+      if(!res.ok) throw new Error('Error '+res.status);
+    };
+
+    // Small utils
+    function fmt(n){ return new Intl.NumberFormat('es-CL').format(n); }
+    function $(q,root=document){ return root.querySelector(q); }
+    function $all(q,root=document){ return [...root.querySelectorAll(q)]; }
+
+    // --- Menú dinámico según JWT ---
+    const menu = document.getElementById("nav-menu");
+
+    function renderMenu() {
+      const token = localStorage.getItem("access");
+      let html = `
+        <a href="/">Inicio</a>
+        <a href="/api/docs/">API Docs</a>
+      `;
+
+      if (token) {
+        html += `
+          <a href="/admin/">Admin</a>
+          <a href="#" onclick="logout()" style="color:var(--err)">Cerrar sesión</a>
+        `;
+      } else {
+        html += `<a href="/login/">Iniciar sesión</a>`;
+      }
+
+      menu.innerHTML = html;
+    }
+
+    function logout() {
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      toast("Sesión cerrada correctamente", "ok");
+      setTimeout(()=> window.location.href = "/", 1000);
+    }
+
+    renderMenu();
+
+    // 🔒 Redirigir si intenta acceder a módulos sin estar logeado
+    const protectedPaths = [
+      "/vehiculos/",
+      "/aeronaves/",
+      "/clientes/",
+      "/cargas/",
+      "/rutas/",
+      "/conductores/",
+      "/pilotos/",
+      "/despachos/"
+    ];
+    const currentPath = window.location.pathname;
+    if (!getAccessToken() && protectedPaths.includes(currentPath)) {
+      toast("Debes iniciar sesión para acceder a este módulo", "err");
+      setTimeout(() => window.location.href = "/login/", 800);
+    }
+
+    // ✅ Verificar expiración del token (opcional)
+    function isTokenExpired(token) {
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const now = Date.now() / 1000;
+        return payload.exp < now;
+      } catch {
+        return true;
+      }
+    }
+    const _t = getAccessToken();
+    if (_t && isTokenExpired(_t)) {
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      toast("Tu sesión ha expirado. Inicia sesión nuevamente.", "warn");
+      setTimeout(() => window.location.href = "/login/", 800);
+    }
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

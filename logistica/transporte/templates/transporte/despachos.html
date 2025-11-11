@@ -1,0 +1,84 @@
+{% extends "transporte/base.html" %}
+{% block title %}Despachos · Logística{% endblock %}
+{% block content %}
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <div><h2 style="margin:0">Despachos</h2><p class="muted" style="margin:6px 0 0">Operaciones</p></div>
+    <div class="row"><input class="input" placeholder="Buscar por estado/origen/destino..." id="q"/><button class="btn" id="btn-new">+ Nuevo</button></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+const endpoint='/api/despachos/';
+const columns=[
+  {key:'id',label:'#'},
+  {key:'estado',label:'Estado',render:v=>{
+    const map={PENDIENTE:'warn',EN_RUTA:'info',COMPLETADO:'ok',CANCELADO:'err'};
+    const cls=map[v]||'info'; return `<span class="pill ${cls}">${v}</span>`;
+  }},
+  {key:'ruta_desc',label:'Ruta'},
+  {key:'carga_desc',label:'Carga'},
+  {key:'vehiculo_patente',label:'Vehículo',render:v=>v||'—'},
+  {key:'aeronave_matricula',label:'Aeronave',render:v=>v||'—'},
+  {key:'_actions',label:'Acciones'}
+];
+const formHTML=`
+<form id="f">
+  <div class="grid-form">
+    <div><label>Estado</label>
+      <select class="input" name="estado">
+        <option value="PENDIENTE">Pendiente</option>
+        <option value="EN_RUTA">En ruta</option>
+        <option value="COMPLETADO">Completado</option>
+        <option value="CANCELADO">Cancelado</option>
+      </select>
+    </div>
+    <div><label>Ruta (ID)</label><input class="input" name="ruta" required></div>
+    <div><label>Carga (ID)</label><input class="input" name="carga" required></div>
+    <div><label>Vehículo (ID)</label><input class="input" name="vehiculo" placeholder="Opcional"></div>
+    <div><label>Aeronave (ID)</label><input class="input" name="aeronave" placeholder="Opcional"></div>
+    <div><label>Conductor (ID)</label><input class="input" name="conductor" placeholder="Opcional"></div>
+    <div><label>Piloto (ID)</label><input class="input" name="piloto" placeholder="Opcional"></div>
+    <div style="grid-column:1/-1"><label>Observaciones</label><input class="input" name="observaciones"></div>
+  </div>
+</form>`;
+function toPayload(f){const d=Object.fromEntries(new FormData(f).entries());['vehiculo','aeronave','conductor','piloto'].forEach(k=>{if(d[k]==='') d[k]=null;});return d;}
+function fillForm(f,r){f.estado.value=r.estado;f.ruta.value=r.ruta;f.carga.value=r.carga;f.vehiculo.value=r.vehiculo||'';f.aeronave.value=r.aeronave||'';f.conductor.value=r.conductor||'';f.piloto.value=r.piloto||'';f.observaciones.value=r.observaciones||'';}
+let rows=[];function render(){
+  const q=$('#q').value.toLowerCase();
+  const filtered=rows.filter(r=>{
+    return (r.estado||'').toLowerCase().includes(q) || (r.ruta_desc||'').toLowerCase().includes(q) || (r.carga_desc||'').toLowerCase().includes(q);
+  });
+  $('#thead').innerHTML=`<tr>${columns.map(c=>`<th>${c.label}</th>`).join('')}</tr>`;
+  $('#tbody').innerHTML=filtered.map(r=>`
+    <tr>
+      <td>${r.id}</td><td>${columns[1].render(r.estado)}</td><td>${r.ruta_desc||'—'}</td><td>${r.carga_desc||'—'}</td>
+      <td>${r.vehiculo_patente||'—'}</td><td>${r.aeronave_matricula||'—'}</td>
+      <td>
+        <button class="btn btn-ghost" onclick="editRow(${r.id})">Editar</button>
+        <button class="btn btn-ghost" onclick="cambiarEstado(${r.id})">Cambiar estado</button>
+        <button class="btn btn-danger" onclick="delRow(${r.id})">Eliminar</button>
+      </td>
+    </tr>`).join('')||`<tr><td colspan="${columns.length}" class="muted">Sin resultados</td></tr>`;
+}
+async function load(){rows=await apiGet(endpoint);render();}
+$('#q').addEventListener('input',render);
+$('#btn-new').onclick=()=>Modal.show('Nuevo Despacho',formHTML,async()=>{try{await apiPost(endpoint,toPayload($('#f')));toast('Creado','ok');Modal.hide();load();}catch(e){toast(e.message,'err');}});
+window.editRow=(id)=>{const r=rows.find(x=>x.id===id);Modal.show('Editar Despacho',formHTML,async()=>{try{await apiPut(endpoint+id+'/',toPayload($('#f')));toast('Actualizado','ok');Modal.hide();load();}catch(e){toast('Error','err');}});fillForm($('#f'),r);}
+window.cambiarEstado=async(id)=>{
+  const opciones=['PENDIENTE','EN_RUTA','COMPLETADO','CANCELADO'];
+  const estado=prompt('Nuevo estado: '+opciones.join(' | '));
+  if(!estado) return;
+  try{
+    await apiSend(endpoint+id+'/cambiar_estado/','POST',{estado});
+    toast('Estado actualizado','ok'); load();
+  }catch(e){ toast('Error al cambiar estado','err'); }
+}
+window.delRow=async(id)=>{if(!confirm('¿Eliminar despacho?'))return;try{await apiDel(endpoint+id+'/');toast('Eliminado','ok');load();}catch(e){toast('Error','err');}}
+load();
+</script>
+{% endblock %}

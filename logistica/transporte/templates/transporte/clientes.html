@@ -1,0 +1,54 @@
+{% extends "transporte/base.html" %}
+{% block title %}Clientes · Logística{% endblock %}
+{% block content %}
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <div><h2 style="margin:0">Clientes</h2><p class="muted" style="margin:6px 0 0">Registro de clientes</p></div>
+    <div class="row"><input class="input" placeholder="Buscar por nombre/rut..." id="q" /><button class="btn" id="btn-new">+ Nuevo</button></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+const endpoint='/api/clientes/';
+const columns=[
+  {key:'nombre',label:'Nombre'},
+  {key:'rut',label:'RUT'},
+  {key:'telefono',label:'Teléfono',render:v=>v||'—'},
+  {key:'email',label:'Email',render:v=>v||'—'},
+  {key:'_actions',label:'Acciones'}
+];
+const formHTML=`
+<form id="f">
+  <div class="grid-form">
+    <div><label>Nombre</label><input class="input" name="nombre" required></div>
+    <div><label>RUT</label><input class="input" name="rut" required></div>
+    <div><label>Teléfono</label><input class="input" name="telefono"></div>
+    <div><label>Email</label><input class="input" type="email" name="email"></div>
+    <div style="grid-column:1/-1"><label>Dirección</label><input class="input" name="direccion"></div>
+  </div>
+</form>`;
+function toPayload(f){return Object.fromEntries(new FormData(f).entries());}
+function fillForm(f,r){f.nombre.value=r.nombre;f.rut.value=r.rut;f.telefono.value=r.telefono||'';f.email.value=r.email||'';f.direccion.value=r.direccion||'';}
+let rows=[];function render(){
+  const q=$('#q').value.toLowerCase();
+  const filtered=rows.filter(r=>(r.nombre||'').toLowerCase().includes(q)||(r.rut||'').toLowerCase().includes(q));
+  $('#thead').innerHTML=`<tr>${columns.map(c=>`<th>${c.label}</th>`).join('')}</tr>`;
+  $('#tbody').innerHTML=filtered.map(r=>`
+    <tr>
+      <td>${r.nombre}</td><td>${r.rut}</td><td>${r.telefono||'—'}</td><td>${r.email||'—'}</td>
+      <td><button class="btn btn-ghost" onclick="editRow(${r.id})">Editar</button>
+          <button class="btn btn-danger" onclick="delRow(${r.id})">Eliminar</button></td>
+    </tr>`).join('')||`<tr><td colspan="${columns.length}" class="muted">Sin resultados</td></tr>`;
+}
+async function load(){rows=await apiGet(endpoint);render();}
+$('#q').addEventListener('input',render);
+$('#btn-new').onclick=()=>Modal.show('Nuevo Cliente',formHTML,async()=>{try{await apiPost(endpoint,toPayload($('#f')));toast('Creado','ok');Modal.hide();load();}catch(e){toast('Error','err');}});
+window.editRow=(id)=>{const r=rows.find(x=>x.id===id);Modal.show('Editar Cliente',formHTML,async()=>{try{await apiPut(endpoint+id+'/',toPayload($('#f')));toast('Actualizado','ok');Modal.hide();load();}catch(e){toast('Error','err');}});fillForm($('#f'),r);}
+window.delRow=async(id)=>{if(!confirm('¿Eliminar cliente?'))return;try{await apiDel(endpoint+id+'/');toast('Eliminado','ok');load();}catch(e){toast('Error','err');}}
+load();
+</script>
+{% endblock %}

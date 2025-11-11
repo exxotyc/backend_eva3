@@ -1,0 +1,53 @@
+{% extends "transporte/base.html" %}
+{% block title %}Conductores · Logística{% endblock %}
+{% block content %}
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <div><h2 style="margin:0">Conductores</h2><p class="muted" style="margin:6px 0 0">Personal terrestre</p></div>
+    <div class="row"><input class="input" placeholder="Buscar por nombre/licencia..." id="q" /><button class="btn" id="btn-new">+ Nuevo</button></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+const endpoint='/api/conductores/';
+const columns=[
+  {key:'nombre',label:'Nombre'},
+  {key:'licencia',label:'Licencia'},
+  {key:'vehiculo_patente',label:'Vehículo'},
+  {key:'telefono',label:'Teléfono',render:v=>v||'—'},
+  {key:'_actions',label:'Acciones'}
+];
+const formHTML=`
+<form id="f">
+  <div class="grid-form">
+    <div><label>Nombre</label><input class="input" name="nombre" required></div>
+    <div><label>Licencia</label><input class="input" name="licencia" required></div>
+    <div><label>Vehículo (ID)</label><input class="input" name="vehiculo" placeholder="ID de vehículo"></div>
+    <div><label>Teléfono</label><input class="input" name="telefono"></div>
+  </div>
+</form>`;
+function toPayload(f){return Object.fromEntries(new FormData(f).entries());}
+function fillForm(f,r){f.nombre.value=r.nombre;f.licencia.value=r.licencia;f.vehiculo.value=r.vehiculo||'';f.telefono.value=r.telefono||'';}
+let rows=[];function render(){
+  const q=$('#q').value.toLowerCase();
+  const filtered=rows.filter(r=>(r.nombre||'').toLowerCase().includes(q)||(r.licencia||'').toLowerCase().includes(q));
+  $('#thead').innerHTML=`<tr>${columns.map(c=>`<th>${c.label}</th>`).join('')}</tr>`;
+  $('#tbody').innerHTML=filtered.map(r=>`
+    <tr>
+      <td>${r.nombre}</td><td>${r.licencia}</td><td>${r.vehiculo_patente||'—'}</td><td>${r.telefono||'—'}</td>
+      <td><button class="btn btn-ghost" onclick="editRow(${r.id})">Editar</button>
+          <button class="btn btn-danger" onclick="delRow(${r.id})">Eliminar</button></td>
+    </tr>`).join('')||`<tr><td colspan="${columns.length}" class="muted">Sin resultados</td></tr>`;
+}
+async function load(){rows=await apiGet(endpoint);render();}
+$('#q').addEventListener('input',render);
+$('#btn-new').onclick=()=>Modal.show('Nuevo Conductor',formHTML,async()=>{try{await apiPost(endpoint,toPayload($('#f')));toast('Creado','ok');Modal.hide();load();}catch(e){toast('Error','err');}});
+window.editRow=(id)=>{const r=rows.find(x=>x.id===id);Modal.show('Editar Conductor',formHTML,async()=>{try{await apiPut(endpoint+id+'/',toPayload($('#f')));toast('Actualizado','ok');Modal.hide();load();}catch(e){toast('Error','err');}});fillForm($('#f'),r);}
+window.delRow=async(id)=>{if(!confirm('¿Eliminar conductor?'))return;try{await apiDel(endpoint+id+'/');toast('Eliminado','ok');load();}catch(e){toast('Error','err');}}
+load();
+</script>
+{% endblock %}
